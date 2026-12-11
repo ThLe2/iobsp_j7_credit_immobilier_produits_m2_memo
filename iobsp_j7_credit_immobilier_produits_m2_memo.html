@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quand l'opération commande le contrat</title>
+<style>
+:root{--prune:#8C1E70;--prune-fonce:#5E1349;--prune-clair:#F4E6EE;--accent:#C77BAA;
+ --vert:#283C28;--gris:#3C3C3C;--gris-moyen:#8A7A85;--filet:#E8DCE5;--creme:#FAF6F8;
+ --ok:#2F7A4F;--ko:#B23B3B;--amb:#B5852A;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--creme);color:var(--gris);
+ font-family:"Nunito","Segoe UI",Helvetica,Arial,sans-serif;font-size:16px;line-height:1.62}
+.wrap{max-width:900px;margin:0 auto;padding:0 18px 60px}
+header.bandeau{background:var(--prune-fonce);color:#fff;padding:18px 0;border-bottom:4px solid var(--accent)}
+header.bandeau .wrap{padding-bottom:0}
+.chapitre{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:#EAD3E3}
+.chapitre span{color:var(--accent);margin:0 6px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:27px;line-height:1.25;margin:8px 0 4px;color:#fff}
+.sous{color:#EAD3E3;font-size:14.5px;margin:0}
+h2{font-family:Georgia,"Times New Roman",serif;font-size:20px;color:var(--prune-fonce);
+ margin:34px 0 0;padding-bottom:8px;border-bottom:2px solid var(--filet)}
+h2 .num{color:var(--accent);margin-right:8px}
+h3{font-size:15px;color:var(--vert);margin:20px 0 8px;letter-spacing:.02em}
+.carte{background:#fff;border:1px solid var(--filet);border-radius:10px;padding:20px 22px;margin:18px 0;
+ box-shadow:0 1px 2px rgba(94,19,73,.05)}
+.enc{background:var(--prune-clair);border-left:5px solid var(--prune);padding:14px 18px;
+ border-radius:0 8px 8px 0;margin:18px 0;font-size:15.2px}
+.enc .t{display:block;font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;
+ font-weight:800;color:var(--prune-fonce);margin-bottom:6px}
+.enc.al{background:#FBF4F4;border-left-color:var(--ko)}.enc.al .t{color:var(--ko)}
+.enc.ci{background:#FCF8F0;border-left-color:var(--amb)}.enc.ci .t{color:#8A6418}
+.situ{background:#FCF9FB;border:1px dashed var(--filet);border-radius:8px;padding:16px 18px;margin:16px 0;font-size:15.2px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+.duo>div{background:#fff;border:1px solid var(--filet);border-radius:9px;padding:15px 17px;font-size:14.8px}
+.duo .h{font-weight:800;color:var(--prune-fonce);margin-bottom:7px;font-size:14.5px}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.tri>div{background:#fff;border:1px solid var(--filet);border-radius:9px;padding:14px 15px;font-size:14.3px}
+.quad{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.quad>div{background:#fff;border:1px solid var(--filet);border-radius:9px;padding:12px 13px;font-size:13.6px}
+.quad .h{font-weight:800;color:var(--prune-fonce);margin-bottom:6px;font-size:13px;
+ text-transform:uppercase;letter-spacing:.04em}
+.tri .h{font-weight:800;color:var(--prune-fonce);margin-bottom:6px;font-size:13.5px;
+ text-transform:uppercase;letter-spacing:.05em}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.8px;background:#fff}
+th,td{border:1px solid var(--filet);padding:9px 12px;text-align:left}
+thead th{background:var(--prune-clair);color:var(--prune-fonce);font-size:13.5px}
+tbody th{font-weight:600;color:var(--gris)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td,tr.tot th{background:#FBF3F8;font-weight:800;color:var(--prune-fonce)}
+.dl{display:inline-flex;align-items:center;gap:9px;background:var(--prune);color:#fff;text-decoration:none;
+ padding:11px 20px;border-radius:8px;font-weight:700;font-size:15px;margin:20px 0 4px}
+.dl:hover{background:var(--prune-fonce)}
+ol.q{padding-left:0;list-style:none;counter-reset:q}
+ol.q>li{margin:16px 0;padding-left:38px;position:relative}
+ol.q>li::before{counter-increment:q;content:counter(q);position:absolute;left:0;top:1px;
+ width:26px;height:26px;border-radius:50%;background:var(--prune-clair);color:var(--prune-fonce);
+ font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+b,strong{color:var(--vert)}
+footer{text-align:center;font-size:12.5px;color:var(--gris-moyen);padding:26px 18px 12px;
+ border-top:1px solid var(--filet);margin-top:44px}
+@media(max-width:860px){.quad{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.duo,.tri,.quad{grid-template-columns:1fr}h1{font-size:22px}}
+@media print{body{background:#fff}.dl{display:none}header.bandeau{background:#5E1349 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.enc.ex{background:#F1F8F3;border-left-color:#2F7A4F}.enc.ex .t{color:#2F7A4F}
+.enc p,.situ p{margin:6px 0}.situ .t{display:block;font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;font-weight:800;color:var(--vert);margin-bottom:6px}
+p.src,.src{font-size:13px;color:var(--gris-moyen)}
+h3{font-family:Georgia,"Times New Roman",serif;font-size:17px;color:var(--prune-fonce);margin:26px 0 8px}
+</style></head>
+<body>
+<header class="bandeau"><div class="wrap">
+ <div class="chapitre">IOBSP Niveau 2 · Journée 7 <span>/</span> Crédit immobilier (2/3) — Module 2</div><h1>Quand l'opération commande le contrat</h1><p class="sous">Fiche mémo détaillée — VEFA, CCMI et les intérêts intercalaires</p>
+</div></header>
+<div class="wrap">
+<a class="dl" href="J7_M2_Fiche_memo.pdf" download>⬇ Télécharger la fiche mémo (PDF)</a>
+<div class="enc"><span class="t">LE PRINCIPE COMMUN AUX DEUX OPÉRATIONS</span><p><b>Le bien n'existe pas encore.</b> Il faut payer <b>au rythme où il se construit</b> — et le financement doit suivre ce rythme. C'est de là que découle tout ce qui suit, y compris le point le plus utile du module : les <b>intérêts intercalaires</b>.</p></div>
+<h2><span class="num">1 ·</span>Deux opérations, deux logiques</h2>
+<div class="duo"><div><div class="h">La VEFA</div>Le <b>PROMOTEUR</b> vend un bien <b>qu'il produit</b> L'acquéreur devient propriétaire <b>AU FUR ET À MESURE</b> de l'avancement — et non à la livraison Garantie clé : la <b>GARANTIE FINANCIÈRE D'ACHÈVEMENT</b> <i>Art. L. 261-10-1 et R. 261-14 CCH</i></div><div><div class="h">Le CCMI</div>Le <b>CONSTRUCTEUR</b> bâtit <b>sur le terrain du client</b>, qui en est <b>déjà propriétaire</b> Le client n'achète pas un bien : il <b>confie une construction</b> Garantie clé : la <b>GARANTIE DE LIVRAISON à prix et délais convenus</b> <i>Art. L. 231-1 et s. CCH</i></div></div>
+<h2><span class="num">2 ·</span>La VEFA — les plafonds légaux d'appels de fonds</h2>
+<p><b>Article R. 261-14 du code de la construction et de l'habitation.</b> Ce calendrier n'est <b>pas laissé à la libre appréciation du promoteur</b>.</p>
+<div class="quad"><div><div class="h">35 %</div></div><div><div class="h">70 %</div></div><div><div class="h">95 %</div></div><div><div class="h">5 %</div></div></div>
+<p class="src">à l'achèvement des <b>FONDATIONS</b> à la <b>MISE HORS D'EAU</b> à l'<b>ACHÈVEMENT</b> de l'immeuble à la <b>LIVRAISON</b> toiture posée, étanchéité réalisée remise des clés</p>
+<div class="enc al"><span class="t">CE SONT DES PLAFONDS CUMULÉS — PAS DES MONTANTS DUS</span><p>Le promoteur peut appeler <b>MOINS, jamais PLUS</b>. Il peut aussi ajouter des <b>appels intermédiaires</b> — par exemple 15 % à l'ouverture du chantier — <b>à condition de ne jamais dépasser les seuils cumulés</b> à chaque stade. <b>Un appel anticipé ou supérieur au plafond N'EST PAS DÛ.</b> Il se conteste <b>par écrit, AVANT paiement</b> : une fois les fonds versés, le rapport de force s'inverse.</p></div>
+<table><thead><tr><th><b>Protection</b></th><th><b>Contenu</b></th></tr></thead><tbody>
+<tr><td><b>La garantie financière d'achèvement</b></td><td>Le vendeur doit la souscrire (art. L. 261-10-1). Elle assure que <b>le chantier ira jusqu'à son terme</b> même en cas de <b>défaillance du promoteur</b>. Depuis l'ordonnance de 2013 entrée en vigueur en 2015, elle doit être <b>EXTRINSÈQUE</b> — fournie par un <b>tiers</b>, banque ou assureur, et non par le promoteur lui-même</td></tr>
+<tr><td><b>La consignation des 5 %</b></td><td>À la livraison, en cas de <b>réserves</b>, l'acquéreur peut <b>consigner le solde</b> jusqu'à leur levée. <i>Levier concret, souvent ignoré des acquéreurs</i></td></tr>
+</tbody></table>
+<h2><span class="num">3 ·</span>Le CCMI</h2>
+<table><thead><tr><th><b>Point</b></th><th><b>Contenu</b></th></tr></thead><tbody>
+<tr><td><b>La situation</b></td><td>Le client est <b>DÉJÀ PROPRIÉTAIRE du terrain</b>. Il ne l'achète pas au constructeur : il lui <b>confie une construction</b></td></tr>
+<tr><td><b>L'engagement</b></td><td>Le constructeur s'engage sur un <b>PRIX FERME ET DÉFINITIF</b> et sur un <b>DÉLAI</b></td></tr>
+</tbody></table>
+<div class="situ"><p><b>GARANTIE DE LIVRAISON À PRIX ET DÉLAIS CONVENUS</b>, fournie par un établissement financier ou un assureur. Si le constructeur défaille, <b>le garant fait achever la maison</b>, sans surcoût au-delà du prix convenu</p></div>
+<p><b>La garantie</b></p>
+<p><b>L'échelonnement</b> Réglementé lui aussi, mais <b>PLUS FRACTIONNÉ qu'en VEFA</b> — davantage de jalons, correspondant aux étapes d'une construction de maison. <i>Les pourcentages ne sont pas chiffrés ici : ils n'ont pas été relevés sur le texte. À vérifier avant toute citation</i> <b>Le droit de visite</b></p>
+<div class="situ"><p><b>Art. L. 231-3 :</b> est réputée <b>NON ÉCRITE</b> toute clause interdisant au maître de l'ouvrage de <b>visiter le chantier</b> préalablement à chaque échéance de paiement et à la réception. <i>Votre client a le droit d'aller voir AVANT de payer</i></p></div>
+<h2><span class="num">4 ·</span>LE POINT DU MODULE — les intérêts intercalaires</h2>
+<div class="enc al"><span class="t">LE MÉCANISME</span><p>Le prêt <b>se débloque PAR TRANCHES</b>, au rythme des appels de fonds. Sur les sommes déjà débloquées, la banque perçoit des <b>INTÉRÊTS</b> — mais tant que la totalité n'est pas versée, <b>L'AMORTISSEMENT DU CAPITAL N'A PAS COMMENCÉ</b>. <b>L'emprunteur paie donc des intérêts SANS REMBOURSER UN EURO DE CAPITAL — et le montant AUGMENTE à chaque appel de fonds.</b></p></div>
+<table><thead><tr><th><b>Prêt de 200 000 € à 3,30 % — livraison à 18 mois</b></th><th><b>Capital débloqué</b></th><th><b>Intérêts / mois</b></th><th><b>Sur la période</b></th></tr></thead><tbody>
+<tr><td><b>Mois 1 à 6 — cumul 35 %</b></td><td>70 000 €</td><td>192,50 €</td><td>1 155,00 €</td></tr>
+<tr><td><b>Mois 7 à 12 — cumul 70 %</b></td><td>140 000 €</td><td>385,00 €</td><td>2 310,00 €</td></tr>
+<tr><td><b>Mois 13 à 18 — cumul 95 %</b></td><td>190 000 €</td><td>522,50 €</td><td>3 135,00 €</td></tr>
+<tr class="tot"><td><b>TOTAL DES INTÉRÊTS INTERCALAIRES</b></td><td></td><td><b>6 600,00 €</b> —</td><td>et pas un euro de capital remboursé</td></tr>
+<tr><td><b>Mensualité pleine après livraison (240 mois)</b></td><td></td><td></td><td>1 139,47 €</td></tr>
+</tbody></table>
+<div class="enc al"><span class="t">ET CE N'EST PAS TOUT — OÙ HABITE LE CLIENT PENDANT CES 18 MOIS ?</span><p>Le plus souvent, il <b>paie un loyer</b>. Sur la base de <b>780 € par mois</b>, cela représente <b>14 040 €</b> supplémentaires. <b>La charge totale portée pendant la phase de construction dépasse ainsi 20 600 €</b> — <b>avant</b> que la mensualité pleine ne commence.</p></div>
+<h2><span class="num">5 ·</span>Ce que vous devez en faire — trois conséquences pratiques</h2>
+<table><thead><tr><th><b>Conséquence</b></th><th><b>Ce que cela impose</b></th></tr></thead><tbody>
+<tr><td><b>① Poser le poste, chiffres à l'appui</b></td><td>Les intérêts intercalaires <b>ne figurent pas toujours dans les simulations initiales</b>. Beaucoup de clients les découvrent <b>après la signature</b>. C'est à vous de les poser</td></tr>
+<tr><td><b>② Poser la question du logement</b></td><td><b>« Où habiterez-vous pendant les travaux, et pour combien par mois ? »</b> Ce n'est pas de la curiosité : cela <b>conditionne la capacité réelle</b> du client à porter l'opération</td></tr>
+</tbody></table>
+<div class="situ"><p><b>③ Négocier l'ordre de déblocage</b></p></div>
+<div class="situ"><p>Mobiliser <b>l'apport d'abord</b>, puis les prêts, <b>réduit le montant des intérêts intercalaires</b>. Cet ordre <b>n'est PAS automatique</b> : il se négocie, et <b>PAR ÉCRIT</b>, au moment de l'offre</p></div>
+<div class="enc ci"><span class="t">RAPPEL DE LA JOURNÉE 5</span><p>Le <b>délai de rétractation de l'acquéreur</b> s'applique aussi en VEFA. Mais l'<b>article L. 271-2 CCH</b> y prévoit des <b>exceptions quant aux versements</b> — ce qui est logique, le contrat préliminaire de vente d'immeuble à construire supposant un dépôt de garantie.</p></div>
+<div class="enc ex"><span class="t">CE QUI TOMBE À L'EXAMEN</span><p>• <b>VEFA</b> : propriété <b>au fur et à mesure</b> de l'avancement · <b>garantie financière d'achèvement</b>, extrinsèque.</p><p>• Plafonds <b>R. 261-14</b> : <b>35 %</b> fondations · <b>70 %</b> hors d'eau · <b>95 %</b> achèvement · <b>5 %</b> livraison.</p><p>• Ce sont des <b>PLAFONDS CUMULÉS</b> : le promoteur peut appeler moins, jamais plus. Un appel excessif <b>n'est pas dû</b>.</p><p>• Réserves à la livraison → <b>consignation des 5 %</b>.</p><p>• <b>CCMI</b> : client <b>déjà propriétaire du terrain</b> · <b>garantie de livraison à prix et délais convenus</b> · <b>droit de visite</b> du chantier (art. L. 231-3).</p><p>• <b>Intérêts intercalaires</b> : intérêts sur les sommes débloquées, <b>sans amortissement du capital</b>. Ils <b>augmentent</b> à chaque appel de fonds.</p><p>• Trois réflexes : <b>chiffrer</b> le poste · demander <b>où le client habitera</b> · <b>négocier l'ordre de déblocage</b> par écrit.</p></div>
+<p><b><i>Sources vérifiées au 19 août 2026.</i></b> <i>Code de la construction et de l'habitation : art. R. 261-14 (plafonds des appels de fonds en VEFA), L. 261-10-1 et R. 261-21 (garantie financière d'achèvement, exigence d'une garantie extrinsèque issue de l'ordonnance n° 2013-890 du 3 octobre 2013, en vigueur au 1er janvier 2015 pour les permis déposés à compter de cette date), L. 231-1 et suivants (contrat de construction de maison individuelle), L. 231-3 (clauses réputées non écrites, droit de visite du chantier), L. 271-1 et L. 271-2 (rappel de la journée 5). Arrêté du 18 juillet 2022, annexe A, section B.4.</i> <b><i>L'exemple chiffré a été calculé et vérifié</i></b> <i>en interne ; le taux de 3,30 % et le loyer de 780 € sont des hypothèses de démonstration.</i> <b><i>RÉSERVES :</i></b> <i>les pourcentages de l'échelonnement des paiements en CCMI</i> <b><i>n'ont pas été relevés sur le texte</i></b> <i>et ne sont pas chiffrés ici — à vérifier avant toute citation en séance ; la sanction pénale du dépassement des plafonds d'appels de fonds en VEFA est mentionnée par une source secondaire sans être chiffrée ; la faculté de consignation des 5 % provient de sources secondaires concordantes.</i></p>
+</div>
+<footer>TMK Performances - N° Siret : 49841924100027 - Code NAF : 8559A</footer>
+</body></html>
